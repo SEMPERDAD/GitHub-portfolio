@@ -96,11 +96,11 @@ struct JobsView: View {
 
     var emptyState: some View {
         VStack(spacing: 20) {
-            AccentIcon(systemName: "briefcase", size: 56)
+            SafeMark()
             VStack(spacing: 8) {
-                Text("Start your list")
+                Text("Save your career")
                     .font(.title2.bold())
-                Text("Save roles you want to target, then prepare every cover letter in one go.")
+                Text("Start with the roles you want, then prepare every cover letter in one go.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
