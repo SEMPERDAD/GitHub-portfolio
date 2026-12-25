@@ -28,21 +28,21 @@ struct BulkApplyView: View {
                     }
                 }
             }
-            .navigationTitle("Bulk Apply")
-            .alert("Submit \(selectedJobs.count) Application\(selectedJobs.count == 1 ? "" : "s")?",
+            .navigationTitle("Apply")
+            .alert("Mark \(selectedJobs.count) as applied?",
                    isPresented: $showingConfirmation) {
-                Button("Submit", role: .destructive) { submitApplications() }
+                Button("Mark as applied") { submitApplications() }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Applications will be marked as Sent and saved to your Tracker.")
+                Text("This adds them to your Tracker. Nothing is sent to employers, so submit each application yourself.")
             }
-            .alert("Applications Submitted!", isPresented: $showingSuccess) {
-                Button("OK") {
+            .alert("Added to Tracker", isPresented: $showingSuccess) {
+                Button("Done") {
                     selectedJobs.removeAll()
                     customParagraph = ""
                 }
             } message: {
-                Text("Your applications have been recorded in the Tracker tab.")
+                Text("Open the Tracker tab to copy or share each cover letter.")
             }
             .sheet(item: $showingPreview) { job in
                 CoverLetterPreviewView(job: job, customParagraph: customParagraph)
@@ -56,27 +56,23 @@ struct BulkApplyView: View {
         Section {
             ForEach(store.jobs) { job in
                 SelectableJobRow(job: job, isSelected: selectedJobs.contains(job.id)) {
-                    withAnimation(.easeOut(duration: 0.15)) {
-                        if selectedJobs.contains(job.id) {
-                            selectedJobs.remove(job.id)
-                        } else {
-                            selectedJobs.insert(job.id)
-                        }
+                    if selectedJobs.contains(job.id) {
+                        selectedJobs.remove(job.id)
+                    } else {
+                        selectedJobs.insert(job.id)
                     }
                 }
             }
         } header: {
             HStack {
-                Text("Select Jobs")
+                Text("Choose roles")
                 Spacer()
                 if !store.jobs.isEmpty {
-                    Button(selectedJobs.count == store.jobs.count ? "Deselect All" : "Select All") {
-                        withAnimation {
-                            if selectedJobs.count == store.jobs.count {
-                                selectedJobs.removeAll()
-                            } else {
-                                selectedJobs = Set(store.jobs.map(\.id))
-                            }
+                    Button(selectedJobs.count == store.jobs.count ? "Deselect all" : "Select all") {
+                        if selectedJobs.count == store.jobs.count {
+                            selectedJobs.removeAll()
+                        } else {
+                            selectedJobs = Set(store.jobs.map(\.id))
                         }
                     }
                     .font(.caption.bold())
@@ -86,24 +82,21 @@ struct BulkApplyView: View {
             }
         } footer: {
             if !store.jobs.isEmpty {
-                HStack(spacing: 4) {
-                    Text("\(selectedJobs.count)")
-                        .foregroundStyle(Brand.violet)
-                        .fontWeight(.semibold)
-                    Text("of \(store.jobs.count) selected")
-                }
-                .font(.caption)
+                Text("\(selectedJobs.count) of \(store.jobs.count) selected")
+                    .monospacedDigit()
+                    .font(.caption)
+                    .foregroundStyle(selectedJobs.isEmpty ? .secondary : Brand.violet)
             }
         }
     }
 
     var customParagraphSection: some View {
-        Section("Custom Paragraph (optional)") {
+        Section("Personal note") {
             TextEditor(text: $customParagraph)
                 .frame(minHeight: 100)
                 .overlay(alignment: .topLeading) {
                     if customParagraph.isEmpty {
-                        Text("Add a personal touch for this batch…")
+                        Text("Add a line specific to this batch of roles…")
                             .foregroundStyle(.tertiary)
                             .padding(.top, 8)
                             .padding(.leading, 4)
@@ -114,7 +107,7 @@ struct BulkApplyView: View {
     }
 
     var previewSection: some View {
-        Section("Preview Cover Letters") {
+        Section("Review cover letters") {
             ForEach(selectedList, id: \.id) { job in
                 Button {
                     showingPreview = job
@@ -126,7 +119,7 @@ struct BulkApplyView: View {
                             Text(job.company).font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Image(systemName: "eye.fill")
+                        Image(systemName: "eye")
                             .foregroundStyle(Brand.violet)
                             .font(.subheadline)
                     }
@@ -142,11 +135,11 @@ struct BulkApplyView: View {
                 showingConfirmation = true
             } label: {
                 Label(
-                    "Submit \(selectedJobs.count) Application\(selectedJobs.count == 1 ? "" : "s")",
-                    systemImage: "paperplane.fill"
+                    "Mark \(selectedJobs.count) as applied",
+                    systemImage: "checkmark"
                 )
             }
-            .buttonStyle(GradientButtonStyle())
+            .buttonStyle(PrimaryButtonStyle())
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
         }
@@ -154,16 +147,17 @@ struct BulkApplyView: View {
 
     var emptyState: some View {
         VStack(spacing: 20) {
-            GradientIcon(systemName: "paperplane.fill", size: 60)
-            VStack(spacing: 6) {
-                Text("No Jobs to Apply To")
+            AccentIcon(systemName: "paperplane", size: 56)
+            VStack(spacing: 8) {
+                Text("Your list is empty")
                     .font(.title2.bold())
-                Text("Add job opportunities in the Jobs tab first.")
+                Text("Save roles in the Jobs tab, then come back to prepare your cover letters.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.horizontal, 40)
         }
-        .padding(.horizontal, 40)
     }
 
     private func submitApplications() {
@@ -182,7 +176,7 @@ struct SelectableJobRow: View {
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: 12) {
-                GradientCheckCircle(isSelected: isSelected)
+                SelectionCircle(isSelected: isSelected)
 
                 CompanyAvatar(name: job.company, size: 36)
 
@@ -194,6 +188,7 @@ struct SelectableJobRow: View {
                 if let deadline = job.deadline {
                     Text(deadline.formatted(date: .abbreviated, time: .omitted))
                         .font(.caption2)
+                        .monospacedDigit()
                         .foregroundStyle(deadline < Date() ? .red : Brand.violet)
                 }
             }

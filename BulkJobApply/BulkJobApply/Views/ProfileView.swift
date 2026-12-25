@@ -21,7 +21,7 @@ struct ProfileView: View {
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
 
-                Section("Personal Info") {
+                Section("Personal info") {
                     TextField("Full Name", text: $profile.fullName)
                     TextField("Email", text: $profile.email)
                         .keyboardType(.emailAddress)
@@ -31,23 +31,21 @@ struct ProfileView: View {
                         .keyboardType(.phonePad)
                 }
 
-                Section("Online Presence") {
+                Section("Online") {
                     TextField("LinkedIn URL", text: $profile.linkedIn)
                         .keyboardType(.URL)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
-                    TextField("Portfolio / Website URL", text: $profile.portfolioURL)
+                    TextField("Portfolio URL", text: $profile.portfolioURL)
                         .keyboardType(.URL)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                 }
 
                 Section {
-                    NavigationLink("Edit Cover Letter Template") {
+                    NavigationLink("Cover letter template") {
                         CoverLetterTemplateView(template: $profile.coverLetterTemplate)
                     }
-                } header: {
-                    Text("Cover Letter")
                 } footer: {
                     Text("Use {{Company}}, {{Position}}, {{YourName}}, {{ContactName}}, and {{CustomParagraph}} as placeholders.")
                 }
@@ -70,11 +68,10 @@ struct ProfileView: View {
         VStack(spacing: 12) {
             ZStack {
                 Circle()
-                    .fill(Brand.heroGradient)
+                    .fill(Brand.violet)
                     .frame(width: 88, height: 88)
-                    .shadow(color: Brand.violet.opacity(0.4), radius: 12, x: 0, y: 4)
                 Text(initials)
-                    .font(.system(size: 32, weight: .bold, design: .rounded))
+                    .font(.system(size: 32, weight: .semibold))
                     .foregroundStyle(.white)
             }
 
@@ -89,23 +86,22 @@ struct ProfileView: View {
                     .foregroundStyle(.secondary)
             }
 
-            // Application stats strip
-            let appCount = store.applications.count
-            let offerCount = store.applications.filter { $0.status == .offer }.count
+            let appCount       = store.applications.count
+            let offerCount     = store.applications.filter { $0.status == .offer }.count
             let interviewCount = store.applications.filter { $0.status == .interview }.count
 
             HStack(spacing: 0) {
-                miniStat(value: "\(appCount)", label: "Applied")
+                miniStat(value: "\(appCount)",       label: "Applied")
                 Divider().frame(height: 24)
                 miniStat(value: "\(interviewCount)", label: "Interviews")
                 Divider().frame(height: 24)
-                miniStat(value: "\(offerCount)", label: "Offers")
+                miniStat(value: "\(offerCount)",     label: "Offers")
             }
             .padding(.horizontal, 24)
-            .padding(.vertical, 10)
+            .padding(.vertical, 12)
             .background(Color(.secondarySystemGroupedBackground))
             .clipShape(RoundedRectangle(cornerRadius: 14))
-            .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
+            .shadow(color: .black.opacity(0.04), radius: 4, x: 0, y: 1)
             .padding(.horizontal, 32)
         }
         .frame(maxWidth: .infinity)
@@ -116,6 +112,7 @@ struct ProfileView: View {
         VStack(spacing: 2) {
             Text(value)
                 .font(.headline.bold())
+                .monospacedDigit()
                 .foregroundStyle(Brand.violet)
             Text(label)
                 .font(.caption2)
@@ -132,7 +129,7 @@ struct CoverLetterTemplateView: View {
         TextEditor(text: $template)
             .font(.body)
             .padding(8)
-            .navigationTitle("Cover Letter Template")
+            .navigationTitle("Cover letter template")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {

@@ -32,7 +32,7 @@ struct ApplicationsView: View {
                     .background(Color(.systemGroupedBackground))
                 }
             }
-            .navigationTitle("Applications")
+            .navigationTitle("Tracker")
             .sheet(item: $appToEdit) { ApplicationDetailView(application: $0) }
         }
     }
@@ -67,16 +67,17 @@ struct ApplicationsView: View {
 
     var emptyState: some View {
         VStack(spacing: 20) {
-            GradientIcon(systemName: "list.clipboard.fill", size: 60)
-            VStack(spacing: 6) {
-                Text("No Applications Yet")
+            AccentIcon(systemName: "list.clipboard", size: 56)
+            VStack(spacing: 8) {
+                Text("Nothing tracked yet")
                     .font(.title2.bold())
-                Text("Submit applications from the Apply tab\nto track them here.")
+                Text("Mark roles as applied in the Apply tab and they'll appear here.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.horizontal, 40)
         }
-        .padding(.horizontal, 40)
     }
 
     private func deleteApplications(at offsets: IndexSet) {
@@ -97,10 +98,9 @@ struct ApplicationRowView: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            // Status icon in a colored circle
             let color = Brand.statusColor(for: app.status)
             ZStack {
-                Circle().fill(color.opacity(0.15))
+                Circle().fill(color.opacity(0.12))
                 Image(systemName: app.status.systemImage)
                     .font(.subheadline.bold())
                     .foregroundStyle(color)
@@ -114,6 +114,7 @@ struct ApplicationRowView: View {
                     .foregroundStyle(.secondary)
                 Text(app.dateApplied.formatted(date: .abbreviated, time: .omitted))
                     .font(.caption2)
+                    .monospacedDigit()
                     .foregroundStyle(.tertiary)
             }
 
@@ -121,10 +122,10 @@ struct ApplicationRowView: View {
 
             StatusBadge(status: app.status)
         }
-        .padding(14)
+        .padding(16)
         .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 16))
-        .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
+        .shadow(color: .black.opacity(0.04), radius: 4, x: 0, y: 1)
     }
 }
 
@@ -146,7 +147,7 @@ struct FilterChip: View {
                 .foregroundStyle(isSelected ? .white : .primary)
                 .clipShape(Capsule())
         }
-        .animation(.easeOut(duration: 0.15), value: isSelected)
+        .animation(.easeOut(duration: 0.12), value: isSelected)
     }
 }
 

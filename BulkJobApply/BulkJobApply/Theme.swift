@@ -7,24 +7,8 @@ enum Brand {
     static let violet  = Color(red: 0.424, green: 0.227, blue: 0.910)
     /// Deep indigo     #3D49EE
     static let indigo  = Color(red: 0.239, green: 0.286, blue: 0.933)
-    /// Electric cyan   #00C1FA
-    static let cyan    = Color(red: 0.000, green: 0.757, blue: 0.980)
     /// Emerald green   #0DCC99
     static let emerald = Color(red: 0.051, green: 0.800, blue: 0.600)
-
-    /// Two-stop violet → indigo for buttons, avatars, fills
-    static let heroGradient = LinearGradient(
-        colors: [violet, indigo],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
-
-    /// Three-stop full spectrum for hero banners
-    static let splashGradient = LinearGradient(
-        colors: [violet, indigo, cyan],
-        startPoint: .topLeading,
-        endPoint: .bottomTrailing
-    )
 
     // MARK: - Per-status colour
     static func statusColor(for status: ApplicationStatus) -> Color {
@@ -33,30 +17,30 @@ enum Brand {
         case .sent:      return indigo
         case .interview: return Color.orange
         case .offer:     return emerald
-        case .rejected:  return Color(red: 0.95, green: 0.25, blue: 0.25)
+        case .rejected:  return Color(red: 0.86, green: 0.22, blue: 0.22)
         case .withdrawn: return Color(.systemGray2)
         }
     }
 
-    // MARK: - Per-company avatar gradient (varies by name)
-    static func avatarGradient(for name: String) -> LinearGradient {
-        let palettes: [(Color, Color)] = [
-            (violet,                                  indigo),
-            (indigo,                                  cyan),
-            (cyan,                                    emerald),
-            (Color(red: 0.95, green: 0.45, blue: 0.13), Color(red: 0.98, green: 0.70, blue: 0.00)),
-            (Color(red: 0.82, green: 0.18, blue: 0.58), violet),
-        ]
-        let pair = palettes[abs(name.hashValue) % palettes.count]
-        return LinearGradient(colors: [pair.0, pair.1],
-                              startPoint: .topLeading,
-                              endPoint: .bottomTrailing)
+    // MARK: - Per-company avatar colour (solid, varies by name)
+    private static let avatarColors: [Color] = [
+        violet,
+        Color(red: 0.14, green: 0.56, blue: 0.86),  // blue
+        Color(red: 0.93, green: 0.42, blue: 0.14),  // orange
+        emerald,
+        Color(red: 0.80, green: 0.25, blue: 0.55),  // rose
+    ]
+
+    static func avatarColor(for name: String) -> Color {
+        // String.hashValue is reseeded every launch, so it can't give a stable colour.
+        let sum = name.unicodeScalars.reduce(0) { $0 + Int($1.value) }
+        return avatarColors[sum % avatarColors.count]
     }
 }
 
-// MARK: - Gradient Button Style
+// MARK: - Primary Button
 
-struct GradientButtonStyle: ButtonStyle {
+struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.headline)
@@ -64,7 +48,7 @@ struct GradientButtonStyle: ButtonStyle {
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity)
             .background(
-                Brand.heroGradient
+                Brand.violet
                     .opacity(configuration.isPressed ? 0.78 : 1.0)
             )
             .clipShape(RoundedRectangle(cornerRadius: 16))
@@ -73,23 +57,23 @@ struct GradientButtonStyle: ButtonStyle {
     }
 }
 
-// MARK: - Gradient Checkmark Circle
+// MARK: - Selection Circle
 
-struct GradientCheckCircle: View {
+struct SelectionCircle: View {
     let isSelected: Bool
     var size: CGFloat = 28
 
     var body: some View {
         ZStack {
-            Circle().fill(Color(.systemGray5))
+            Circle().fill(isSelected ? Brand.violet : Color(.systemGray5))
             if isSelected {
-                Circle().fill(Brand.heroGradient)
                 Image(systemName: "checkmark")
                     .font(.system(size: size * 0.38, weight: .bold))
                     .foregroundStyle(.white)
             }
         }
         .frame(width: size, height: size)
+        .animation(.easeOut(duration: 0.12), value: isSelected)
     }
 }
 
@@ -103,9 +87,9 @@ struct CompanyAvatar: View {
 
     var body: some View {
         ZStack {
-            Brand.avatarGradient(for: name)
+            Brand.avatarColor(for: name)
             Text(initial)
-                .font(.system(size: size * 0.40, weight: .bold))
+                .font(.system(size: size * 0.40, weight: .semibold))
                 .foregroundStyle(.white)
         }
         .frame(width: size, height: size)
@@ -124,27 +108,27 @@ struct StatusBadge: View {
             .font(.caption2.bold())
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(color.opacity(0.15))
+            .background(color.opacity(0.12))
             .foregroundStyle(color)
             .clipShape(Capsule())
-            .overlay(Capsule().strokeBorder(color.opacity(0.30), lineWidth: 1))
+            .overlay(Capsule().strokeBorder(color.opacity(0.25), lineWidth: 1))
     }
 }
 
-// MARK: - Gradient Icon (empty-state hero)
+// MARK: - Accent Icon (empty-state hero)
 
-struct GradientIcon: View {
+struct AccentIcon: View {
     let systemName: String
     var size: CGFloat = 64
 
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: size * 0.28)
-                .fill(Brand.heroGradient)
+                .fill(Color(.systemGray6))
                 .frame(width: size * 1.3, height: size * 1.3)
             Image(systemName: systemName)
                 .font(.system(size: size * 0.55, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Brand.violet)
         }
     }
 }

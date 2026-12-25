@@ -27,19 +27,16 @@ struct JobsView: View {
                     .background(Color(.systemGroupedBackground))
                 }
             }
-            .navigationTitle("Job Listings")
+            .navigationTitle("Jobs")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         showingAddJob = true
                     } label: {
-                        ZStack {
-                            Circle().fill(Brand.heroGradient).frame(width: 32, height: 32)
-                            Image(systemName: "plus")
-                                .font(.system(size: 14, weight: .bold))
-                                .foregroundStyle(.white)
-                        }
+                        Image(systemName: "plus")
+                            .fontWeight(.semibold)
                     }
+                    .foregroundStyle(Brand.violet)
                 }
                 ToolbarItem(placement: .navigationBarLeading) {
                     if !store.jobs.isEmpty { EditButton() }
@@ -54,16 +51,22 @@ struct JobsView: View {
 
     var statsHeader: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 18)
-                .fill(Brand.heroGradient)
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Brand.violet)
             HStack(spacing: 0) {
-                statItem(value: "\(store.jobs.count)", label: "Listed")
+                statItem(value: "\(store.jobs.count)", label: "Saved")
                 divider
-                statItem(value: "\(store.jobs.filter { $0.deadline != nil && $0.deadline! > Date() }.count)", label: "Active")
+                statItem(
+                    value: "\(store.jobs.filter { $0.deadline != nil && $0.deadline! > Date() }.count)",
+                    label: "Active"
+                )
                 divider
-                statItem(value: "\(store.jobs.filter { ($0.deadline ?? Date.distantFuture) < Date() }.count)", label: "Expired")
+                statItem(
+                    value: "\(store.jobs.filter { ($0.deadline ?? Date.distantFuture) < Date() }.count)",
+                    label: "Expired"
+                )
             }
-            .padding(.vertical, 14)
+            .padding(.vertical, 16)
         }
         .listRowBackground(Color.clear)
         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
@@ -72,32 +75,39 @@ struct JobsView: View {
 
     private func statItem(value: String, label: String) -> some View {
         VStack(spacing: 2) {
-            Text(value).font(.title2.bold()).foregroundStyle(.white)
-            Text(label).font(.caption2).foregroundStyle(.white.opacity(0.75))
+            Text(value)
+                .font(.title2.bold())
+                .monospacedDigit()
+                .foregroundStyle(.white)
+            Text(label)
+                .font(.caption2)
+                .foregroundStyle(.white.opacity(0.72))
         }
         .frame(maxWidth: .infinity)
     }
 
     private var divider: some View {
         Rectangle()
-            .fill(.white.opacity(0.3))
-            .frame(width: 1, height: 32)
+            .fill(.white.opacity(0.25))
+            .frame(width: 1, height: 28)
     }
 
     // MARK: - Empty State
 
     var emptyState: some View {
         VStack(spacing: 20) {
-            GradientIcon(systemName: "briefcase.fill", size: 60)
-            VStack(spacing: 6) {
-                Text("No Jobs Yet")
+            AccentIcon(systemName: "briefcase", size: 56)
+            VStack(spacing: 8) {
+                Text("Start your list")
                     .font(.title2.bold())
-                Text("Tap + to add job opportunities\nyou want to apply for.")
+                Text("Save roles you want to target, then prepare every cover letter in one go.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            Button("Add First Job") { showingAddJob = true }
-                .buttonStyle(GradientButtonStyle())
+            .padding(.horizontal, 40)
+            Button("Save a role") { showingAddJob = true }
+                .buttonStyle(PrimaryButtonStyle())
                 .padding(.horizontal, 60)
         }
         .padding(.bottom, 40)
@@ -133,10 +143,10 @@ struct JobRowView: View {
                 .font(.caption2.bold())
                 .foregroundStyle(.tertiary)
         }
-        .padding(14)
+        .padding(16)
         .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 16))
-        .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
+        .shadow(color: .black.opacity(0.04), radius: 4, x: 0, y: 1)
     }
 }
 
